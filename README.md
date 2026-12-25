@@ -6,7 +6,11 @@
 
 A printer can keep printing after its caller has timed out. PrintGuard Spool helps an application decide when it can retry a single-page PDF and when a human needs to check the queue. It runs the driver in a separate process and records permission to send on local disk.
 
-**Safety contract** — At most one grant per stable job ID and intact ledger in each mode. A grant may produce zero pages. Drivers, spoolers, devices and operators can still produce extra copies. A successful acknowledgement only means that the driver accepted the job. Physical output is unverified.
+**Safety contract** — At most one grant per stable job ID and intact ledger in each mode. A grant may produce zero pages. Drivers, spoolers, devices and operators can still produce extra copies. A successful acknowledgement only means that the driver accepted the job. Verify physical output separately.
+
+## Hardware check
+
+On 2026-12-25 a Windows test used one Star SM-S210i and a synthetic single-page PDF at 203 DPI (384 × 1600 pixels). The driver acknowledged one submission. The queue later emptied. After reopening the same SQLite ledger, a replay returned `duplicate` with zero attempts. A test guard blocked any second worker launch and recorded zero launch requests. This check covers one configuration. It does not establish how the device behaves during a power loss or disconnection.
 
 ## Try it without a printer
 

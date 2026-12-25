@@ -7,3 +7,4 @@
 - Local SQLite grant ledger shared across restarts and controllers.
 - Simulation with generated documents, fault injection tests and an experimental Windows GDI adapter.
 - English and Japanese usage guides. No hardware certification.
+- One Windows receipt-printer submission and a blocked replay after reopening the ledger.
