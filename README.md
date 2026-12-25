@@ -1,6 +1,7 @@
 # PrintGuard Spool
 
-[日本語](README.ja.md) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md) · [Changes](CHANGELOG.md)
+[![CI](https://github.com/munekikitagawa-create/printguard-spool/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/munekikitagawa-create/printguard-spool/actions/workflows/ci.yml)
+[日本語](README.ja.md) · [Downloads](https://github.com/munekikitagawa-create/printguard-spool/releases) · [Roadmap](ROADMAP.md) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md) · [Changes](CHANGELOG.md)
 
 **Python 3.11+ · Windows GDI · MIT · Alpha**
 
@@ -8,13 +9,21 @@ A printer can keep printing after its caller has timed out. PrintGuard Spool hel
 
 **Safety contract** — At most one grant per stable job ID and intact ledger in each mode. A grant may produce zero pages. Drivers, spoolers, devices and operators can still produce extra copies. A successful acknowledgement only means that the driver accepted the job. Verify physical output separately.
 
+## What happens if the worker stops?
+
+| Last known event | What PrintGuard does | What the operator should do |
+| --- | --- | --- |
+| The worker stalled before it was ready | Retries preparation within the configured limit | Keep the original ID while investigating the failure. |
+| The controller reserved the ID, then lost contact | Leaves the durable state as `unknown` and blocks another grant | Check the device, queue and physical output before authorizing a replacement. |
+| The driver accepted the page and the controller stored the acknowledgement | Returns `queued`. Replaying the same request returns `duplicate` with `previous=queued`. | Check for a physical copy separately if needed. |
+
 ## Hardware check
 
 On 2026-12-25 a Windows test used one Star SM-S210i and a synthetic single-page PDF at 203 DPI (384 × 1600 pixels). The driver acknowledged one submission. The queue later emptied. After reopening the same SQLite ledger, a replay returned `duplicate` with zero attempts. A test guard blocked any second worker launch and recorded zero launch requests. This check covers one configuration. It does not establish how the device behaves during a power loss or disconnection.
 
 ## Try it without a printer
 
-From an extracted source tree on Windows, in PowerShell, use a fresh virtual environment. Installation fetches Python dependencies. The demo creates a synthetic PDF and a disposable database. It never opens a printer.
+Download the [source ZIP](https://github.com/munekikitagawa-create/printguard-spool/releases/tag/v0.1.0a1) and open PowerShell in the extracted folder containing `pyproject.toml`. Installation fetches Python dependencies. The demo creates a synthetic PDF and a disposable database. It never opens a printer.
 
 ```powershell
 py -3.12 -m venv .venv
@@ -31,17 +40,31 @@ Initial submission queued attempts 1
 Same ID after reopening duplicate previous queued
 ```
 
+The second request reopens the same ledger. It stops before a second worker can start. To test the failure path, run the offline [lost acknowledgement tests](tests/test_guard.py) with the test command above.
+
 ## Why the order matters
 
-```text
-Controller                    Local SQLite               Disposable worker
-    |----- PDF and target ------------------------------> prepare and render
-    |<--------------------------------------------------- READY
-    |----- reserve ID -------> commit UNKNOWN
-    |<------------------------ only winner proceeds
-    |----- grant ---------------------------------------> StartDoc ... EndDoc
-    |<--------------------------------------------------- ACCEPTED
-    |----- acknowledge ------> commit QUEUED
+```mermaid
+sequenceDiagram
+    participant C as Controller
+    participant L as Local SQLite
+    participant W as Worker
+    C->>W: Prepare one PDF page
+    W-->>C: Ready
+    C->>L: Reserve the job ID
+    alt ID already reserved
+        L-->>C: Duplicate or conflict
+        C-->>W: Close without printing
+    else Reservation committed as unknown
+        L-->>C: Grant permitted
+        C->>W: Send one page
+        alt Acknowledgement recorded
+            W-->>C: Driver accepted the job
+            C->>L: Record queued
+        else Contact lost
+            Note over C,L: Keep unknown and block retries
+        end
+    end
 ```
 
 Before the grant, a stalled or crashed worker can be replaced. The child waits for a separate byte before calling the output function. Only the controller can issue that byte. Once the reservation is committed, every failure leaves the job blocked, even if the parent died before it sent the byte. This favors a missed job over an automatic duplicate.

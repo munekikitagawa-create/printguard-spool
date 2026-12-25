@@ -1,6 +1,7 @@
 # PrintGuard Spool
 
-[English](README.md) · [安全上の注意](SECURITY.md) · [開発手順](CONTRIBUTING.md) · [更新履歴](CHANGELOG.md)
+[![CI](https://github.com/munekikitagawa-create/printguard-spool/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/munekikitagawa-create/printguard-spool/actions/workflows/ci.yml)
+[English](README.md) · [ダウンロード](https://github.com/munekikitagawa-create/printguard-spool/releases) · [開発計画](ROADMAP.md) · [安全上の注意](SECURITY.md) · [開発手順](CONTRIBUTING.md) · [更新履歴](CHANGELOG.md)
 
 **Python 3.11以上 · Windows GDI · MIT · アルファ版**
 
@@ -14,7 +15,7 @@
 
 ## 最初にプリンターを使わず試す
 
-ソースを展開し、`pyproject.toml` があるフォルダーでPowerShellを開きます。以下はPython 3.12の例です。依存パッケージの取得にインターネットを使います。デモでは架空のPDFと一時台帳を作り、実機には接続しません。
+[配布ページ](https://github.com/munekikitagawa-create/printguard-spool/releases/tag/v0.1.0a1)からソースZIPをダウンロードして展開し、`pyproject.toml` があるフォルダーでPowerShellを開きます。以下はPython 3.12の例です。依存パッケージの取得にインターネットを使います。デモでは架空のPDFと一時台帳を作り、実機には接続しません。
 
 ```powershell
 py -3.12 -m venv .venv
@@ -23,9 +24,26 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\python -I -B -m unittest discover -s tests
 ```
 
-初回に `queued`、台帳を開き直した後に `duplicate` と表示されれば、重複抑止のデモは成功です。子プロセスはPythonの隔離モードで起動します。仮想環境にパッケージをインストールしてから実行してください。
+次のように、初回は `queued`、台帳を開き直した後は `duplicate` と表示されれば成功です。子プロセスはPythonの隔離モードで起動します。仮想環境にパッケージをインストールしてから実行してください。
+
+```text
+Simulation only. No printer access.
+Initial submission queued attempts 1
+Same ID after reopening duplicate previous queued
+```
 
 ## 送信許可の仕組み
+
+```mermaid
+flowchart TD
+    A[PDFと用紙を検査] --> B{台帳に同じIDがあるか}
+    B -->|ある| C[重複または内容の競合として停止]
+    B -->|ない| D[台帳に結果不明として記録を確定]
+    D --> E[子プロセスに送信を許可]
+    E --> F{受付の応答を記録できたか}
+    F -->|はい| G[台帳を受付済みに更新]
+    F -->|いいえ| H[結果不明のまま自動再送を止める]
+```
 
 1. 子プロセスが用紙とPDFを検査し、画像を作成します。
 2. 親プロセスがSQLite台帳にジョブIDと要求内容のハッシュを保存し、状態を `unknown` として確定します。同じIDを先に記録した処理があれば送信を止めます。

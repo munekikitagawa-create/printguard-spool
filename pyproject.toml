@@ -17,6 +17,11 @@ classifiers = [
   "Topic :: Printing",
 ]
 
+[project.urls]
+Repository = "https://github.com/munekikitagawa-create/printguard-spool"
+Issues = "https://github.com/munekikitagawa-create/printguard-spool/issues"
+Changelog = "https://github.com/munekikitagawa-create/printguard-spool/blob/main/CHANGELOG.md"
+
 [project.optional-dependencies]
 windows = ["pywin32>=311; sys_platform == 'win32'"]
 test = ["ruff>=0.14,<1"]
@@ -25,7 +30,7 @@ test = ["ruff>=0.14,<1"]
 packages = ["src/printguard_spool"]
 
 [tool.hatch.build.targets.sdist]
-only-include = ["src/printguard_spool", "tests", "examples", "README.md", "README.ja.md", "SECURITY.md", "LICENSE", "CONTRIBUTING.md", "CHANGELOG.md", "pyproject.toml"]
+only-include = ["src/printguard_spool", "tests", "examples", "README.md", "README.ja.md", "SECURITY.md", "LICENSE", "CONTRIBUTING.md", "CHANGELOG.md", "ROADMAP.md", "pyproject.toml"]
 exclude = ["**/__pycache__", "**/*.pyc"]
 
 [tool.ruff]
