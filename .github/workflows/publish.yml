@@ -1,0 +1,43 @@
+name: Publish to PyPI
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: "Upload 0.1.0a2 to production PyPI after verification"
+        type: boolean
+        required: true
+        default: false
+
+permissions: {}
+
+concurrency:
+  group: pypi-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.repository == 'munekikitagawa-create/printguard-spool' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - name: Fetch the two reviewed GitHub release files and verify SHA-256
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir dist
+          cd dist
+          base=https://github.com/munekikitagawa-create/printguard-spool/releases/download/v0.1.0a2
+          for file in printguard_spool-0.1.0a2-py3-none-any.whl printguard_spool-0.1.0a2.tar.gz; do
+            curl --proto '=https' --fail --silent --show-error --location --retry 2 --output "$file" "$base/$file"
+          done
+          sha256sum --check --strict <<'CHECKSUMS'
+          e45a60f4dcd40a33dba410cd4b61e129576accba085a3ff8d7e058233074279c  printguard_spool-0.1.0a2-py3-none-any.whl
+          ac05e95d0296328091c63cf4192b25521057e3bbdc179673b4c24353f5535a71  printguard_spool-0.1.0a2.tar.gz
+          CHECKSUMS
+      - name: Publish the verified distributions
+        if: inputs.publish
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
