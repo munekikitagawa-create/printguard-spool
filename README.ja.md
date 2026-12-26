@@ -13,18 +13,27 @@
 
 2026年12月25日、Windowsで Star SM-S210i を1台使用し、架空の1ページPDF（203 DPI、384 × 1600画素）を送信しました。ドライバーが1件を受け付け、その後、印刷待ちは0件になりました。同じ台帳を開き直して同一IDで再度要求すると、`duplicate` となり試行回数は0でした。再送時は子プロセスの起動を禁止し、起動要求も0件だったことを確認しました。実機での電源断や切断時の動作は未検証です。
 
-## 最初にプリンターを使わず試す
+## プリンターなしで試す
 
-[配布ページ](https://github.com/munekikitagawa-create/printguard-spool/releases/tag/v0.1.0a1)からソースZIPをダウンロードして展開し、`pyproject.toml` があるフォルダーでPowerShellを開きます。以下はPython 3.12の例です。依存パッケージの取得にインターネットを使います。デモでは架空のPDFと一時台帳を作り、実機には接続しません。
+Python 3.11以上と uv がある場合、今回のソースの `pyproject.toml` がある場所で次の1行を実行します。初回は依存パッケージを取得します。架空のPDFと一時台帳を使い、プリンターには接続しません。
+
+```powershell
+uvx --from . printguard-demo
+```
+
+仮想環境にインストール済みなら `printguard-demo` だけで実行できます。コマンドは 0.1.0a2 から利用できます。0.1.0a1 ではインストール後に `python -I -B examples/demo.py` を使ってください。
+
+uv を使わない場合は PowerShell で以下を実行します。
 
 ```powershell
 py -3.12 -m venv .venv
-.\.venv\Scripts\python -m pip install ".[test]"
-.\.venv\Scripts\python -I -B examples/demo.py
-.\.venv\Scripts\python -I -B -m unittest discover -s tests
+.\.venv\Scripts\python -m pip install .
+.\.venv\Scripts\printguard-demo
 ```
 
-次のように、初回は `queued`、台帳を開き直した後は `duplicate` と表示されれば成功です。子プロセスはPythonの隔離モードで起動します。仮想環境にパッケージをインストールしてから実行してください。
+[デモの結果を報告](https://github.com/munekikitagawa-create/printguard-spool/issues/new?template=demo.yml) · [機種別の確認状況](PRINTERS.md) · [不具合・要望](https://github.com/munekikitagawa-create/printguard-spool/issues/new?template=feedback.yml)
+
+報告は公開されます。個人情報・実際の帳票・ログ・機器識別情報は含めないでください。デモを起動するたびに一時台帳を新規作成します。1回の実行内で最初に `queued`、同じ台帳を開き直した後に `duplicate` と表示されれば成功です。
 
 ```text
 Simulation only. No printer access.

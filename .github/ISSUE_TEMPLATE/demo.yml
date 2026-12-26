@@ -1,0 +1,33 @@
+name: "Demo report / デモ動作報告"
+description: "Report success or where you stopped. 成功・途中停止のどちらも歓迎します。"
+title: "[Demo] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Public report. No PDFs, logs, database files, device IDs, queue names or personal data.
+        公開されます。帳票・ログ・台帳・機器ID・キュー名・個人情報は載せないでください。
+        [Security / 脆弱性の連絡先](https://github.com/munekikitagawa-create/printguard-spool/blob/main/SECURITY.md#reporting)
+  - type: input
+    id: environment
+    attributes:
+      label: "OS, Python, PrintGuard / 環境とバージョン"
+      placeholder: "Windows 11, Python 3.12, PrintGuard 0.1.0a2"
+    validations:
+      required: true
+  - type: dropdown
+    id: result
+    attributes:
+      label: "Result / 実行結果"
+      options:
+        - "queued → duplicate"
+        - "Installation failed / 導入時に停止"
+        - "Unexpected result / 想定外の結果"
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: "Where did you get stuck? / 迷った箇所や感想（任意）"
+    validations:
+      required: false

@@ -53,4 +53,6 @@ jobs:
       - name: Run tests with simulated devices
         run: python -I -B -W error -m unittest discover -s tests -v
       - name: Replay one synthetic job without a printer
-        run: python -I -B examples/demo.py
+        run: |
+          printguard-demo
+          python -I -B examples/demo.py

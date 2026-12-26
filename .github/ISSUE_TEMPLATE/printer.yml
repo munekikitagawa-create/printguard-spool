@@ -1,0 +1,39 @@
+name: "Printer report / 機種別報告"
+description: "Only report existing authorized tests with synthetic pages. 承認済みの架空データによる検証結果のみ。新たな印刷は不要です。"
+title: "[Printer] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Public report. No PDFs, logs, database files, device IDs, queue names or personal data.
+        公開されます。帳票・ログ・台帳・機器ID・キュー名・個人情報は載せないでください。
+        [Security / 脆弱性の連絡先](https://github.com/munekikitagawa-create/printguard-spool/blob/main/SECURITY.md#reporting)
+  - type: input
+    id: environment
+    attributes:
+      label: "OS, Python, PrintGuard / 環境とバージョン"
+      placeholder: "Windows 11, Python 3.12, PrintGuard 0.1.0a2"
+    validations:
+      required: true
+  - type: input
+    id: model
+    attributes:
+      label: "Manufacturer, model, driver version / メーカー・型番・ドライバー版"
+    validations:
+      required: true
+  - type: dropdown
+    id: result
+    attributes:
+      label: "Evidence / 確認できた範囲"
+      options:
+        - "Driver accepted only / ドライバー受付のみ"
+        - "Paper checked / 排紙を目視確認"
+        - "Failed or unclear / 失敗・不明"
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: "Paper size, margins, orientation, replay result / 用紙・余白・向き・再送結果"
+    validations:
+      required: true

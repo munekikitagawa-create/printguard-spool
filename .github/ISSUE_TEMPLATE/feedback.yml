@@ -1,0 +1,33 @@
+name: "Bug or idea / 不具合・改善要望"
+description: "Use synthetic examples only. 架空の例だけで説明してください。"
+title: "[Feedback] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Public report. No PDFs, logs, database files, device IDs, queue names or personal data.
+        公開されます。帳票・ログ・台帳・機器ID・キュー名・個人情報は載せないでください。
+        [Security / 脆弱性の連絡先](https://github.com/munekikitagawa-create/printguard-spool/blob/main/SECURITY.md#reporting)
+  - type: input
+    id: environment
+    attributes:
+      label: "OS, Python, PrintGuard / 環境とバージョン"
+      placeholder: "Windows 11, Python 3.12, PrintGuard 0.1.0a2"
+    validations:
+      required: true
+  - type: dropdown
+    id: result
+    attributes:
+      label: "Topic / 種別"
+      options:
+        - "Bug / 不具合"
+        - "Feature / 機能要望"
+        - "Documentation / 説明の改善"
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: "Steps, expected and actual behavior / 手順・期待・実際の結果や提案"
+    validations:
+      required: true

@@ -23,16 +23,25 @@ On 2026-12-25 a Windows test used one Star SM-S210i and a synthetic single-page 
 
 ## Try it without a printer
 
-Download the [source ZIP](https://github.com/munekikitagawa-create/printguard-spool/releases/tag/v0.1.0a1) and open PowerShell in the extracted folder containing `pyproject.toml`. Installation fetches Python dependencies. The demo creates a synthetic PDF and a disposable database. It never opens a printer.
+With Python 3.11+ and uv, run this from the source directory containing `pyproject.toml`. The first run downloads dependencies. The simulation uses a generated PDF and a temporary ledger. It never opens a printer.
+
+```sh
+uvx --from . printguard-demo
+```
+
+After installation in an active virtual environment, run `printguard-demo` directly (0.1.0a2 onward). For 0.1.0a1, run `python -I -B examples/demo.py` after installation.
+
+Without uv, use PowerShell from the source directory. On Linux use `python3` and `.venv/bin/` instead.
 
 ```powershell
 py -3.12 -m venv .venv
-.\.venv\Scripts\python -m pip install ".[test]"
-.\.venv\Scripts\python -I -B examples/demo.py
-.\.venv\Scripts\python -I -B -m unittest discover -s tests
+.\.venv\Scripts\python -m pip install .
+.\.venv\Scripts\printguard-demo
 ```
 
-On other systems use `python3 -m venv .venv` and `.venv/bin/python` for simulation. Install in the interpreter that runs the app. The worker starts in Python isolated mode, which ignores the current directory and user site packages.
+[Report a demo result](https://github.com/munekikitagawa-create/printguard-spool/issues/new?template=demo.yml) · [Printer compatibility](PRINTERS.md) · [Bugs and ideas](https://github.com/munekikitagawa-create/printguard-spool/issues/new?template=feedback.yml)
+
+Reports are public. Omit identifying data, real documents, logs and device identifiers. Expected output follows.
 
 ```text
 Simulation only. No printer access.
@@ -40,7 +49,7 @@ Initial submission queued attempts 1
 Same ID after reopening duplicate previous queued
 ```
 
-The second request reopens the same ledger. It stops before a second worker can start. To test the failure path, run the offline [lost acknowledgement tests](tests/test_guard.py) with the test command above.
+The second request reopens the same ledger. It stops before a second worker can start. Each new invocation starts with an empty ledger. To run the offline [lost acknowledgement tests](tests/test_guard.py), use `python -I -B -m unittest discover -s tests -k test_no_retry_after_grant` in the activated environment from the source root.
 
 ## Why the order matters
 

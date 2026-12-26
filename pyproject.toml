@@ -4,9 +4,10 @@ build-backend = "hatchling.build"
 
 [project]
 name = "printguard-spool"
-version = "0.1.0a1"
+version = "0.1.0a2"
 description = "Crash-aware single-page PDF submission with a durable retry barrier for Windows GDI"
-readme = "README.md"
+readme = "PYPI.md"
+keywords = ["printing", "pdf", "sqlite", "idempotency", "windows"]
 license = "MIT"
 license-files = ["LICENSE"]
 requires-python = ">=3.11"
@@ -17,7 +18,11 @@ classifiers = [
   "Topic :: Printing",
 ]
 
+[project.scripts]
+printguard-demo = "printguard_spool.demo:main"
+
 [project.urls]
+Documentation = "https://github.com/munekikitagawa-create/printguard-spool#readme"
 Repository = "https://github.com/munekikitagawa-create/printguard-spool"
 Issues = "https://github.com/munekikitagawa-create/printguard-spool/issues"
 Changelog = "https://github.com/munekikitagawa-create/printguard-spool/blob/main/CHANGELOG.md"
@@ -30,7 +35,7 @@ test = ["ruff>=0.14,<1"]
 packages = ["src/printguard_spool"]
 
 [tool.hatch.build.targets.sdist]
-only-include = ["src/printguard_spool", "tests", "examples", "README.md", "README.ja.md", "SECURITY.md", "LICENSE", "CONTRIBUTING.md", "CHANGELOG.md", "ROADMAP.md", "pyproject.toml"]
+only-include = ["src/printguard_spool", "tests", "examples", "README.md", "README.ja.md", "SECURITY.md", "LICENSE", "CONTRIBUTING.md", "CHANGELOG.md", "ROADMAP.md", "PRINTERS.md", "PYPI.md", "pyproject.toml"]
 exclude = ["**/__pycache__", "**/*.pyc"]
 
 [tool.ruff]

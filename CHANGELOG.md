@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.1.0a2](https://github.com/munekikitagawa-create/printguard-spool/releases/tag/v0.1.0a2) — 2026-12-26
+
+- Run the installed simulation with `printguard-demo`. Verify that replay takes zero attempts.
+- Add a hardware evidence table, three feedback forms and a package index guide.
+
 ## [0.1.0a1](https://github.com/munekikitagawa-create/printguard-spool/releases/tag/v0.1.0a1) — 2026-12-25
 
 - Single-page PDF checks for physical size, visible content and device margins.
